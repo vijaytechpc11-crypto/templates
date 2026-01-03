@@ -1,0 +1,422 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card fade-in">
+    <h2 style="margin-bottom: 2rem;">Cost Calculator</h2>
+
+    <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 2rem;">
+        <!-- Input Section -->
+        <div>
+            <form method="POST"
+                style="background: #FFFFFF; padding: 2.5rem; border-radius: 30px; box-shadow: 0 10px 40px rgba(112, 144, 176, 0.12);">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <div class="form-group">
+                    <label>Total Budget Amount (₹)</label>
+                    <input type="number" step="0.01" name="amount" required placeholder="0.00"
+                        value="{{ result.amount_input if result else '' }}" id="main_amount_input"
+                        oninput="syncAndCalculate()"
+                        style="font-size: 1.5rem; font-weight: 700; color: var(--primary);">
+                </div>
+                <div class="form-group">
+                    <label>Billing Cycle Days</label>
+                    <input type="number" name="billing_days" value="{{ result.billing_days if result else 60 }}">
+                    <small style="color: var(--text-secondary);">Standard is 60 days</small>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1.5rem;">
+                    <i class="fa-solid fa-calculator" style="margin-right: 0.5rem;"></i> Calculate Now
+                </button>
+            </form>
+        </div>
+
+        <!-- Result Section -->
+        <div>
+            {% if result %}
+            <div class="fade-in">
+                <div
+                    style="background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%); padding: 2.5rem; border-radius: 30px; margin-bottom: 2rem; position: relative; overflow: hidden; color: white; box-shadow: 0 20px 40px rgba(142, 36, 170, 0.3);">
+                    <!-- Decorative background element -->
+                    <div
+                        style="position: absolute; top: -50px; right: -50px; width: 250px; height: 250px; background: white; opacity: 0.1; border-radius: 50%;">
+                    </div>
+                    <div
+                        style="position: absolute; bottom: 20px; left: -20px; width: 100px; height: 100px; background: #FFD600; opacity: 0.2; border-radius: 50%; filter: blur(20px);">
+                    </div>
+
+                    <h3 style="color: white; margin-bottom: 2rem; opacity: 0.9;">Analysis Report</h3>
+
+                    <div class="grid-2" style="gap: 2rem; margin-bottom: 2rem;">
+                        <div>
+                            <small
+                                style="text-transform: uppercase; color: rgba(255,255,255,0.7); font-weight: 600; letter-spacing: 1px;">Total
+                                Units</small>
+                            <div style="font-size: 2.5rem; font-weight: 800; color: white;">{{
+                                result.estimated_total_units }}</div>
+                        </div>
+                        <div>
+                            <small
+                                style="text-transform: uppercase; color: rgba(255,255,255,0.7); font-weight: 600; letter-spacing: 1px;">Bill
+                                Utilized</small>
+                            <div style="font-size: 2.5rem; font-weight: 800; color: #05CD99;">₹{{
+                                result.estimated_bill_used }}</div>
+                        </div>
+                    </div>
+                    <div>
+                        <div
+                            style="background: rgba(255,255,255,0.15); padding: 1rem; border-radius: 16px; display: inline-block;">
+                            <span style="opacity: 0.9;">Daily Avg: </span>
+                            <span style="font-weight: 700; font-size: 1.1rem;">{{ result.units_per_day }}
+                                units/day</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div>
+                        <h4 style="margin-bottom: 1rem; color: var(--text-main);">Slab Breakdown</h4>
+                        <div style="max-height: 300px; overflow-y: auto;">
+                            <!-- Improved Table -->
+                            <table
+                                style="border-radius: 16px; box-shadow: none; border: 1px solid var(--border-light);">
+                                <thead style="background: #F4F7FE;">
+                                    <tr>
+                                        <th style="padding: 1rem;">Range</th>
+                                        <th style="padding: 1rem;">Units</th>
+                                        <th style="padding: 1rem;">Cost</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for row in result.slab_breakdown %}
+                                    <tr style="{{ 'background: #FFF3E0;' if row.units > 0 else 'opacity: 0.5;' }}">
+                                        <td style="padding: 1rem;">{{ row.label }}</td>
+                                        <td style="padding: 1rem; font-weight: bold; color: var(--primary);">{{
+                                            row.units }}</td>
+                                        <td style="padding: 1rem;">₹{{ "%.2f"|format(row.cost) }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h4 style="margin-bottom: 1rem; color: var(--text-secondary);">Reference Tariff</h4>
+                        <table style="font-size: 0.85rem; opacity: 0.8;">
+                            <thead>
+                                <tr>
+                                    <th style="padding: 0.8rem;">Range</th>
+                                    <th style="padding: 0.8rem;">Rate</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="padding: 0.8rem;">1 – 100</td>
+                                    <td style="padding: 0.8rem;">0.00</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 0.8rem;">101 – 400</td>
+                                    <td style="padding: 0.8rem;">4.70</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 0.8rem;">401 – 500</td>
+                                    <td style="padding: 0.8rem;">6.30</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 0.8rem;">501 – 600</td>
+                                    <td style="padding: 0.8rem;">8.40</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 0.8rem;">601 – 800</td>
+                                    <td style="padding: 0.8rem;">9.45</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 0.8rem;">801 – 1000</td>
+                                    <td style="padding: 0.8rem;">10.50</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 0.8rem;">1001+</td>
+                                    <td style="padding: 0.8rem;">11.55</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+
+            </div>
+            {% else %}
+            <div
+                style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; min-height: 250px; border: 2px dashed var(--border-light); border-radius: 30px; color: var(--text-secondary); background: #F8FAFC;">
+                <span style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.5;"><i
+                        class="fa-solid fa-chart-simple"></i></span>
+                <p>Enter your budget to analyze costs</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Unified Solar Quotation System -->
+<div class="card fade-in" style="margin-top: 2rem;">
+    <h2 style="margin-bottom: 2rem;">Generate Solar Quotation</h2>
+
+    <!-- System Type Tabs -->
+    <!-- System Type Tabs (Hidden per request) -->
+
+
+    <!-- KW Capacity Selection Area REMOVED as per request -->
+    <div id="capacity-selector" style="display:none;">
+        <div id="kw-buttons"></div>
+    </div>
+
+    <form action="{{ url_for('main.generate_solar_quotation_pdf') }}" method="POST" id="quotationForm" target="_blank">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <input type="hidden" name="selected_system_type" id="selected_system_type" value="on_grid">
+
+        <!-- Customer Details -->
+        <h3
+            style="color: var(--primary); margin-bottom: 1rem; border-bottom: 1px solid var(--border-light); padding-bottom: 0.5rem; font-size: 1.2rem;">
+            Customer Details
+        </h3>
+        <div class="grid-2">
+            <div class="form-group">
+                <label>Customer Name</label>
+                <div style="display: flex; gap: 0.5rem;">
+                    <select name="customer_salutation"
+                        style="width: 80px; background: #F8FAFC; border: 1px solid #E2E8F0; padding: 0.5rem; border-radius: 8px;">
+                        <option value="Mr.">Mr.</option>
+                        <option value="Mrs.">Mrs.</option>
+                        <option value="Ms.">Ms.</option>
+                    </select>
+                    <input type="text" name="customer_name" required placeholder="e.g. John Doe"
+                        style="flex: 1; background: #F8FAFC; border-color: #E2E8F0;">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Mobile Number</label>
+                <input type="text" name="customer_mobile" required placeholder="+91..."
+                    style="background: #F8FAFC; border-color: #E2E8F0;">
+            </div>
+            <div class="form-group" style="grid-column: span 2;">
+                <label>Address</label>
+                <input type="text" name="customer_address" required placeholder="Full Address"
+                    style="background: #F8FAFC; border-color: #E2E8F0;">
+            </div>
+        </div>
+
+        <!-- System Select & Budget -->
+        <h3
+            style="color: var(--primary); margin-top: 2rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border-light); padding-bottom: 0.5rem; font-size: 1.2rem;">
+            System Preferences
+        </h3>
+
+        <!-- System Type Selection -->
+        <div
+            style="margin-bottom: 1.5rem; background: #f0f4f8; padding: 1.5rem; border-radius: 12px; border: 1px solid var(--border-light);">
+            <label
+                style="display: block; margin-bottom: 1rem; color: var(--text-main); font-weight: 700; font-size: 1.1rem;">
+                <i class="fa-solid fa-solar-panel" style="color: var(--primary); margin-right: 0.5rem;"></i> Select
+                System Type
+            </label>
+            <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                <label
+                    style="cursor: pointer; display: flex; align-items: center; background: #ffffff; padding: 0.8rem 1.2rem; border-radius: 10px; border: 1px solid var(--border-light); transition: all 0.2s; flex: 1; justify-content: center;">
+                    <input type="radio" name="system_type_selector" value="on_grid" checked
+                        onclick="setSystemType('on_grid')" style="margin-right: 0.5rem; transform: scale(1.2);">
+                    <span style="font-weight: 600;">On Grid</span>
+                </label>
+                <label
+                    style="cursor: pointer; display: flex; align-items: center; background: #ffffff; padding: 0.8rem 1.2rem; border-radius: 10px; border: 1px solid var(--border-light); transition: all 0.2s; flex: 1; justify-content: center;">
+                    <input type="radio" name="system_type_selector" value="off_grid" onclick="setSystemType('off_grid')"
+                        style="margin-right: 0.5rem; transform: scale(1.2);">
+                    <span style="font-weight: 600;">Off Grid</span>
+                </label>
+                <label
+                    style="cursor: pointer; display: flex; align-items: center; background: #ffffff; padding: 0.8rem 1.2rem; border-radius: 10px; border: 1px solid var(--border-light); transition: all 0.2s; flex: 1; justify-content: center;">
+                    <input type="radio" name="system_type_selector" value="hybrid_grid"
+                        onclick="setSystemType('hybrid_grid')" style="margin-right: 0.5rem; transform: scale(1.2);">
+                    <span style="font-weight: 600;">Hybrid Grid</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- Budget Input (Hidden) -->
+        <input type="hidden" name="total_amount" id="total_amount" value="{{ result.amount_input if result else 0 }}">
+
+        <!-- Live Capacity Display -->
+        <div
+            style="background: #E3F2FD; padding: 1.5rem; border-radius: 12px; margin-bottom: 2rem; border: 1px solid #BBDEFB; text-align: center;">
+            <p
+                style="text-transform: uppercase; letter-spacing: 1px; font-size: 0.9rem; margin-bottom: 0.5rem; color: #1565C0; font-weight: 700;">
+                Estimated System Capacity
+            </p>
+            <div id="capacity_display" style="font-size: 1.8rem; font-weight: 800; color: #0D47A1;">
+                0 kW
+            </div>
+            <p id="capacity_note" style="font-size: 0.9rem; color: #546E7A; margin-top: 0.5rem;">
+                Based on your budget of ₹<span id="budget_display">0</span>
+            </p>
+        </div>
+
+        <button type="submit" class="btn btn-primary"
+            style="width: 100%; margin-top: 1rem; padding: 1rem; font-size: 1.2rem; background: linear-gradient(135deg, var(--secondary) 0%, #FF9100 100%); border: none;">
+            <i class="fa-solid fa-file-pdf" style="margin-right: 0.5rem;"></i> Generate PDF Quotation
+        </button>
+    </form>
+</div>
+
+<script>
+    // Pass pricing data from server
+    const pricingData = {{ configs_data| tojson | safe }};
+
+    function setSystemType(type) {
+        document.getElementById('selected_system_type').value = type;
+        calculateBestCapacity(type);
+    }
+
+    function syncAndCalculate() {
+        const mainInput = document.getElementById('main_amount_input');
+        const hiddenInput = document.getElementById('total_amount');
+        const typeInput = document.getElementById('selected_system_type');
+
+        if (mainInput && hiddenInput) {
+            hiddenInput.value = mainInput.value;
+            calculateBestCapacity(typeInput.value || 'on_grid');
+        }
+    }
+
+    function calculateBestCapacity(type) {
+        const budget = parseFloat(document.getElementById('total_amount').value) || 0;
+        document.getElementById('budget_display').innerText = budget.toLocaleString('en-IN');
+
+        const configs = pricingData[type] || [];
+
+        // --- STEP 1: PARSE ALL RANGES ---
+        // Create normalized list of {conf, min, max, kw}
+        const candidates = configs.map(conf => {
+            let minPrice = 0;
+            let maxPrice = 0;
+
+            // Check Price Range FIRST (Priority)
+            if (conf.price_range) {
+                const clean = conf.price_range.replace(/,/g, '');
+                const matches = clean.match(/(\d+)/g);
+                if (matches) {
+                    const nums = matches.map(n => parseFloat(n));
+                    if (nums.length >= 2) {
+                        minPrice = Math.min(...nums);
+                        maxPrice = Math.max(...nums);
+                    } else if (nums.length === 1) {
+                        minPrice = nums[0];
+                        maxPrice = nums[0];
+                    }
+                }
+            }
+
+            // Fallback to BOM sum if no valid range found
+            if (minPrice === 0 && maxPrice === 0) {
+                let itemsTotal = 0;
+                if (conf.items) {
+                    conf.items.forEach(i => itemsTotal += parseFloat(i.price || 0));
+                }
+                if (itemsTotal > 0) {
+                    minPrice = itemsTotal;
+                    maxPrice = itemsTotal;
+                }
+            }
+
+            return { conf, min: minPrice, max: maxPrice, kw: conf.kw };
+        }).filter(c => c.min > 0 || c.max > 0); // Remove invalid
+
+        if (candidates.length === 0) {
+            document.getElementById('capacity_display').innerText = "N/A";
+            document.getElementById('capacity_note').style.display = 'none';
+            return;
+        }
+
+        let bestMatch = null;
+
+        // --- STEP 2: STRICT RANGE CHECK ---
+        // Does budget fall INSIDE any range? [Min, Max] (Inclusive)
+        // Check strict containment first.
+        const insideRange = candidates.filter(c => budget >= c.min && budget <= c.max);
+
+        if (insideRange.length > 0) {
+            // Found one or more ranges containing this budget.
+            // Pick the one with HIGHEST KW (User gets best value for money)
+            // Sort Descending by KW
+            insideRange.sort((a, b) => b.kw - a.kw);
+            bestMatch = insideRange[0];
+        } else {
+            // --- STEP 3: FALLBACK (OUTSIDE ALL RANGES) ---
+
+            // Sort by Min Price (Ascending)
+            candidates.sort((a, b) => a.min - b.min);
+
+            // 1. Budget is below EVERYTHING -> Pick Smallest
+            if (budget < candidates[0].min) {
+                bestMatch = candidates[0];
+            }
+            // 2. Budget is above EVERYTHING -> Pick Largest
+            else if (budget > candidates[candidates.length - 1].max) {
+                bestMatch = candidates[candidates.length - 1];
+            }
+            // 3. In a "Gap" -> Find closest boundary
+            else {
+                let bestDist = Infinity;
+
+                candidates.forEach(c => {
+                    let dist = 0;
+                    if (budget < c.min) dist = c.min - budget;
+                    else if (budget > c.max) dist = budget - c.max;
+
+                    if (dist < bestDist) {
+                        bestDist = dist;
+                        bestMatch = c;
+                    } else if (dist === bestDist) {
+                        // Tie: Prefer Higher KW
+                        if (c.kw > (bestMatch ? bestMatch.kw : 0)) {
+                            bestMatch = c;
+                        }
+                    }
+                });
+            }
+        }
+
+        const display = document.getElementById('capacity_display');
+        const note = document.getElementById('capacity_note');
+
+        if (bestMatch) {
+            display.innerText = bestMatch.conf.kw + " kW";
+            note.style.display = 'block';
+        } else {
+            display.innerText = "N/A";
+            note.style.display = 'none';
+        }
+    }
+
+    // Init on load
+    document.addEventListener('DOMContentLoaded', function () {
+        // Default to on_grid
+        calculateBestCapacity('on_grid');
+    });
+</script>
+
+<style>
+    /* Make calculator grid stack on mobile */
+    @media (max-width: 768px) {
+        div[style*="grid-template-columns: 1fr 2fr"] {
+            grid-template-columns: 1fr !important;
+        }
+    }
+
+    /* Make table rows touch-friendly */
+    input {
+        transition: background 0.2s;
+    }
+
+    input:focus {
+        background: #fff !important;
+        box-shadow: 0 0 0 2px var(--primary-light);
+    }
+</style>
+{% endblock %}

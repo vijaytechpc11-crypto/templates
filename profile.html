@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card fade-in" style="max-width: 800px; margin: 0 auto;">
+    <div style="display: flex; align-items: center; gap: 2rem; margin-bottom: 3rem;">
+        <div
+            style="width: 100px; height: 100px; background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary)); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; font-weight: bold; color: #FFFFFF; box-shadow: 0 10px 15px -3px rgba(2, 132, 199, 0.3);">
+            {{ user.name[0]|upper }}
+        </div>
+        <div>
+            <h2 style="margin-bottom: 0.5rem; color: var(--text-primary);">{{ user.name }}</h2>
+            <span
+                style="background: #F1F5F9; padding: 0.4rem 1rem; border-radius: 20px; font-size: 0.9rem; color: var(--accent-primary); border: 1px solid #E2E8F0;">{{
+                user.designation }}</span>
+        </div>
+    </div>
+
+    <div style="font-size: 1.1rem;">
+        <div
+            style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--glass-border); padding: 1.5rem 0;">
+            <strong style="color: var(--text-secondary);">Username</strong>
+            <span>{{ user.username }}</span>
+        </div>
+        <div
+            style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--glass-border); padding: 1.5rem 0;">
+            <strong style="color: var(--text-secondary);">Mobile Number</strong>
+            <span>{{ user.mobile if user.mobile else 'Not provided' }}</span>
+        </div>
+        <div
+            style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--glass-border); padding: 1.5rem 0;">
+            <strong style="color: var(--text-secondary);">Security Role</strong>
+            <span style="text-transform: capitalize;">{{ user.role }}</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding: 1.5rem 0;">
+            <strong style="color: var(--text-secondary);">Password</strong>
+            <div>
+                <span style="font-family: monospace; color: var(--accent-secondary);">••••••••</span>
+                <span style="margin-left: 0.5rem; font-size: 0.8em; color: var(--text-secondary);">(Encrypted)</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

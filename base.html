@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Winmin Solar - Professional Billing</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    {% if current_user.is_authenticated %}
+    <nav class="navbar fade-in">
+        <a href="{{ url_for('main.dashboard') if current_user.role == 'admin' else url_for('main.calculate') }}"
+            class="nav-brand">
+            <img src="{{ url_for('static', filename='winmin_logo.png') }}" alt="WinMin Solar"
+                style="height: 80px; width: auto;">
+        </a>
+        <div class="nav-links">
+            {% if current_user.role == 'admin' %}
+            <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
+            {% endif %}
+            <a href="{{ url_for('main.calculate') }}">Smart Calculator</a>
+            {% if current_user.role == 'admin' %}
+            <a href="{{ url_for('main.admin_users') }}">User Mgmt</a>
+            <a href="{{ url_for('main.admin_app_mgmt') }}">App Mgmt</a>
+            <a href="{{ url_for('main.admin_activity') }}">Activity Logs</a>
+            {% else %}
+            <a href="{{ url_for('main.profile') }}">My Profile</a>
+            {% endif %}
+            <a href="{{ url_for('auth.logout') }}" style="color: #ef4444;">Logout</a>
+        </div>
+    </nav>
+    {% endif %}
+
+    <div class="container fade-in">
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+        {% for message in messages %}
+        <div class="alert fade-in">
+            {{ message }}
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+
+        <div
+            style="margin-top: 3rem; text-align: center; font-size: 0.85rem; color: var(--text-secondary); padding-top: 1.5rem; border-top: 1px solid rgba(0,0,0,0.05); padding-bottom: 2rem;">
+            <p
+                style="margin: 0; display: inline-flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; justify-content: center;">
+                <i class="fa-solid fa-circle-info" style="color: var(--primary);"></i>
+                Developed by <strong>Aagasoftsystems</strong>. For more detail contact
+                <a href="mailto:aagasoftsystems@gmail.com"
+                    style="color: var(--primary); font-weight: 600; text-decoration: none;">aagasoftsystems@gmail.com</a>
+            </p>
+        </div>
+    </div>
+</body>
+
+</html>

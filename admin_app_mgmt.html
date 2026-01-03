@@ -1,0 +1,503 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card fade-in">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h2 style="margin: 0;">Application Management</h2>
+        <div style="display: flex; gap: 1rem;">
+            <button onclick="openRestoreModal()" class="btn btn-secondary"
+                style="background-color: #3b82f6; color: white; border: none; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);">
+                <i class="fa-solid fa-upload" style="margin-right: 0.5rem;"></i> Restore
+            </button>
+            <button onclick="openBackupModal()" class="btn btn-secondary"
+                style="background-color: #059669; color: white; border: none; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);">
+                <i class="fa-solid fa-shield-halved" style="margin-right: 0.5rem;"></i> Backup
+            </button>
+        </div>
+    </div>
+
+    <!-- Tab Navigation -->
+    <div
+        style="display: flex; gap: 1rem; margin-bottom: 2rem; border-bottom: 2px solid var(--border-light); padding-bottom: 1rem;">
+        <button onclick="showTab('on-grid')" id="tab-on-grid" class="btn btn-primary btn-active">
+            <i class="fa-solid fa-plug" style="margin-right: 0.5rem;"></i> On Grid
+        </button>
+        <button onclick="showTab('off-grid')" id="tab-off-grid" class="btn btn-secondary">
+            <i class="fa-solid fa-solar-panel" style="margin-right: 0.5rem;"></i> Off Grid
+        </button>
+        <button onclick="showTab('hybrid-grid')" id="tab-hybrid-grid" class="btn btn-secondary">
+            <i class="fa-solid fa-battery-full" style="margin-right: 0.5rem;"></i> Hybrid Grid
+        </button>
+        <button onclick="showTab('terms')" id="tab-terms" class="btn btn-secondary">
+            <i class="fa-solid fa-file-contract" style="margin-right: 0.5rem;"></i> Terms & Config
+        </button>
+        <button onclick="showTab('terms')" id="tab-terms" class="btn btn-secondary">
+            <i class="fa-solid fa-file-contract" style="margin-right: 0.5rem;"></i> Terms & Config
+        </button>
+    </div>
+
+    <!-- Tab Content: On Grid -->
+    <div id="content-on_grid" class="tab-content fade-in">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h3 style="color: var(--primary);">On Grid Configurations</h3>
+            <button onclick="openModal('on_grid')" class="btn btn-primary" style="font-size: 1.2rem; width: auto;">
+                <i class="fa-solid fa-plus"></i> Add Capacity
+            </button>
+        </div>
+        <div class="grid-2">
+            {% for c in configs if c.system_type == 'on_grid' %}
+            <div class="card" style="padding: 1.5rem; position: relative;">
+                <h4 style="color: var(--secondary); margin-bottom: 0.5rem;">{{ c.kw }} kW System</h4>
+                <div style="font-size: 0.9rem; color: var(--text-secondary);">Standard Price Configured</div>
+                {% if c.price_range %}
+                <div style="font-size: 0.9rem; color: var(--primary); font-weight: bold; margin-top: 0.2rem;">
+                    {{ c.price_range }}
+                </div>
+                {% endif %}
+                <button onclick="editConfig({{ c.id }})"
+                    style="position: absolute; top: 1rem; right: 3rem; background: none; border: none; color: var(--primary); cursor: pointer; font-size: 1rem;">
+                    <i class="fa-solid fa-pen"></i>
+                </button>
+                <form action="{{ url_for('main.delete_solar_pricing', id=c.id) }}" method="POST"
+                    onsubmit="return confirm('Delete this configuration?');"
+                    style="position: absolute; top: 1rem; right: 1rem;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                    <button type="submit" style="background: none; border: none; color: #ef4444; cursor: pointer;">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </form>
+            </div>
+            {% else %}
+            <p style="color: var(--text-secondary); grid-column: span 2;">No configurations added yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Tab Content: Off Grid -->
+    <div id="content-off_grid" class="tab-content fade-in" style="display: none;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h3 style="color: var(--secondary);">Off Grid Configurations</h3>
+            <button onclick="openModal('off_grid')" class="btn btn-secondary" style="font-size: 1.2rem; width: auto;">
+                <i class="fa-solid fa-plus"></i> Add Capacity
+            </button>
+        </div>
+        <div class="grid-2">
+            {% for c in configs if c.system_type == 'off_grid' %}
+            <div class="card" style="padding: 1.5rem; position: relative;">
+                <h4 style="color: var(--secondary); margin-bottom: 0.5rem;">{{ c.kw }} kW System</h4>
+                <div style="font-size: 0.9rem; color: var(--text-secondary);">Standard Price Configured</div>
+                {% if c.price_range %}
+                <div style="font-size: 0.9rem; color: var(--primary); font-weight: bold; margin-top: 0.2rem;">
+                    {{ c.price_range }}
+                </div>
+                {% endif %}
+                <button onclick="editConfig({{ c.id }})"
+                    style="position: absolute; top: 1rem; right: 3rem; background: none; border: none; color: var(--primary); cursor: pointer; font-size: 1rem;">
+                    <i class="fa-solid fa-pen"></i>
+                </button>
+                <form action="{{ url_for('main.delete_solar_pricing', id=c.id) }}" method="POST"
+                    onsubmit="return confirm('Delete this configuration?');"
+                    style="position: absolute; top: 1rem; right: 1rem;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                    <button type="submit" style="background: none; border: none; color: #ef4444; cursor: pointer;">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </form>
+            </div>
+            {% else %}
+            <p style="color: var(--text-secondary); grid-column: span 2;">No configurations added yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Tab Content: Hybrid Grid -->
+    <div id="content-hybrid_grid" class="tab-content fade-in" style="display: none;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h3 style="color: var(--primary);">Hybrid Grid Configurations</h3>
+            <button onclick="openModal('hybrid_grid')" class="btn btn-primary"
+                style="font-size: 1.2rem; width: auto; background: #607D8B;">
+                <i class="fa-solid fa-plus"></i> Add Capacity
+            </button>
+        </div>
+        <div class="grid-2">
+            {% for c in configs if c.system_type == 'hybrid_grid' %}
+            <div class="card" style="padding: 1.5rem; position: relative;">
+                <h4 style="color: var(--secondary); margin-bottom: 0.5rem;">{{ c.kw }} kW System</h4>
+                <div style="font-size: 0.9rem; color: var(--text-secondary);">Standard Price Configured</div>
+                {% if c.price_range %}
+                <div style="font-size: 0.9rem; color: var(--primary); font-weight: bold; margin-top: 0.2rem;">
+                    {{ c.price_range }}
+                </div>
+                {% endif %}
+                <button onclick="editConfig({{ c.id }})"
+                    style="position: absolute; top: 1rem; right: 3rem; background: none; border: none; color: var(--primary); cursor: pointer; font-size: 1rem;">
+                    <i class="fa-solid fa-pen"></i>
+                </button>
+                <form action="{{ url_for('main.delete_solar_pricing', id=c.id) }}" method="POST"
+                    onsubmit="return confirm('Delete this configuration?');"
+                    style="position: absolute; top: 1rem; right: 1rem;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                    <button type="submit" style="background: none; border: none; color: #ef4444; cursor: pointer;">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </form>
+            </div>
+            {% else %}
+            <p style="color: var(--text-secondary); grid-column: span 2;">No configurations added yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Tab Content: Terms & Config -->
+    <div id="content-terms" class="tab-content fade-in" style="display: none;">
+        <div style="margin-bottom: 2rem;">
+            <h3 style="color: var(--primary);">Quotation Terms & Conditions</h3>
+            <p style="color: var(--text-secondary);">Edit the terms displayed on the generated PDF quotations.</p>
+        </div>
+
+        <form action="{{ url_for('main.update_terms_config') }}" method="POST"
+            style="background: #FFFFFF; padding: 2rem; border-radius: 16px; border: 1px solid var(--glass-border); max-width: 800px;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>GST Condition</label>
+                    <input type="text" name="gst" value="{{ terms.gst if terms else ':Included' }}" required>
+                </div>
+                <div class="form-group">
+                    <label>Installation</label>
+                    <input type="text" name="installation" value="{{ terms.installation if terms else ':Included' }}"
+                        required>
+                </div>
+                <div class="form-group">
+                    <label>Payment Terms</label>
+                    <input type="text" name="payment"
+                        value="{{ terms.payment if terms else ':50% in Advance 35% On Delivery 15% After Completion' }}"
+                        required>
+                </div>
+                <div class="form-group">
+                    <label>Delivery Period</label>
+                    <input type="text" name="delivery_period"
+                        value="{{ terms.delivery_period if terms else ':3 Days after Confirmation' }}" required>
+                </div>
+                <div class="form-group">
+                    <label>Validity of Quotation</label>
+                    <input type="text" name="validity" value="{{ terms.validity if terms else ':7 Days' }}" required>
+                </div>
+                <div class="form-group">
+                    <label>Delivery Charges</label>
+                    <input type="text" name="delivery_charges"
+                        value="{{ terms.delivery_charges if terms else ':Included' }}" required>
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-top: 1.5rem;">
+                <label>Closing Sentence</label>
+                <textarea name="closing_text" rows="2"
+                    style="width: 100%; border-radius: 12px; border: 1px solid #e5e7eb; padding: 1rem;">{{ terms.closing_text if terms else 'We trust that you will find our terms reasonable and entrust us your valued orders.' }}</textarea>
+            </div>
+
+            <div style="margin-top: 2rem; text-align: right;">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-save" style="margin-right: 0.5rem;"></i> Save Configuration
+                </button>
+            </div>
+        </form>
+    </div>
+
+</div>
+
+<!-- Modal for Adding Configuration -->
+<div id="pricingModal"
+    style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; overflow-y: auto;">
+    <div
+        style="background: white; margin: 2rem auto; width: 95%; max-width: 800px; padding: 1.5rem; border-radius: 20px; position: relative; margin-bottom: 4rem;">
+        <button onclick="closeModal()"
+            style="position: absolute; top: 1rem; right: 1rem; border: none; background: none; font-size: 1.5rem; cursor: pointer;">&times;</button>
+
+        <h2 id="modalTitle" style="margin-bottom: 1.5rem; color: var(--primary);">Add PV Configuration</h2>
+        <form id="pricingForm" action="{{ url_for('main.add_solar_pricing') }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <input type="hidden" name="system_type" id="modal_system_type">
+
+            <!-- Section 1: Overview -->
+            <div style="background: #F8FAFC; padding: 1rem; border-radius: 12px; margin-bottom: 1rem;">
+                <h4
+                    style="margin-bottom: 0.5rem; color: var(--secondary); border-bottom: 1px solid #ddd; padding-bottom: 0.5rem; font-size: 1rem;">
+                    Basic Details</h4>
+                <div class="grid-2" style="gap: 1rem;">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label style="font-size: 0.9rem;">System Capacity (kW)</label>
+                        <input type="number" step="0.1" name="kw" required placeholder="Enter kW"
+                            style="border: 1px solid #ddd; background: white; padding: 0.5rem;">
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label style="font-size: 0.9rem;">Price Range (Reference)</label>
+                        <input type="text" name="price_range" placeholder="Enter Range"
+                            style="border: 1px solid #ddd; background: white; padding: 0.5rem;">
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label style="font-size: 0.9rem;">Subsidy Amount</label>
+                        <input type="number" step="0.01" name="subsidy_amount" placeholder="Enter Amount"
+                            style="border: 1px solid #ddd; background: white; padding: 0.5rem;">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 2: Detailed BOM -->
+            <div style="background: #F8FAFC; padding: 1rem; border-radius: 12px;">
+                <h4
+                    style="margin-bottom: 0.5rem; color: var(--secondary); border-bottom: 1px solid #ddd; padding-bottom: 0.5rem; font-size: 1rem;">
+                    Detailed Bill of Materials (9 Items)</h4>
+
+                <div class="table-container" style="max-height: 250px; overflow-y: auto;">
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="border-bottom: 2px solid #ddd;">
+                                <th style="width: 40px; text-align: left; padding: 0.5rem; font-size: 0.9rem;">No.</th>
+                                <th style="text-align: left; padding: 0.5rem; font-size: 0.9rem;">Description</th>
+                                <th style="width: 80px; text-align: left; padding: 0.5rem; font-size: 0.9rem;">Set/Nos
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for i in range(1, 10) %}
+                            <tr style="border-bottom: 1px solid #eee;">
+                                <td style="padding: 0.4rem; color: var(--text-secondary); font-size: 0.9rem;">{{ i }}
+                                </td>
+                                <td style="padding: 0.4rem;">
+                                    <input type="text" name="desc_{{i}}" placeholder="Add Description"
+                                        style="width: 100%; padding: 0.5rem 0.8rem; border: 1px solid #cbd5e1; border-radius: 8px; background: #ffffff; transition: all 0.2s; outline: none; font-size: 0.85rem;">
+                                </td>
+                                <td style="padding: 0.4rem;">
+                                    <input type="text" name="qty_{{i}}" placeholder="Qty"
+                                        style="width: 100%; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 8px; background: #ffffff; transition: all 0.2s; outline: none; text-align: center; font-size: 0.85rem;">
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <style>
+                            /* Focus effects for inputs */
+                            input[name^="desc_"]:focus,
+                            input[name^="qty_"]:focus {
+                                border-color: var(--primary) !important;
+                                box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+                            }
+                        </style>
+                    </table>
+                </div>
+                <div
+                    style="text-align: right; margin-top: 1rem; display: flex; justify-content: flex-end; align-items: center; gap: 1rem;">
+                    <label style="font-weight: bold; color: var(--secondary); font-size: 0.95rem;">Total Amount:</label>
+                    <input type="number" step="0.01" name="total_amount" placeholder="Enter Amount"
+                        style="width: 150px; padding: 0.6rem; border: 2px solid var(--primary); border-radius: 8px; font-weight: bold; font-size: 1rem; color: var(--primary);">
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary"
+                style="width: 100%; margin-top: 1.5rem; padding: 0.8rem; font-size: 1rem;">Save
+                Configuration</button>
+        </form>
+    </div>
+</div>
+
+<!-- Modal for System Backup -->
+<div id="backupModal"
+    style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; overflow-y: auto;">
+    <div
+        style="background: white; margin: 10% auto; width: 95%; max-width: 450px; padding: 2rem; border-radius: 20px; position: relative; text-align: center; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);">
+        <button onclick="closeBackupModal()"
+            style="position: absolute; top: 1rem; right: 1rem; border: none; background: none; font-size: 1.5rem; cursor: pointer; color: #64748b;">&times;</button>
+
+        <div
+            style="width: 60px; height: 60px; background: #ecfdf5; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem auto;">
+            <i class="fa-solid fa-lock" style="font-size: 1.5rem; color: #059669;"></i>
+        </div>
+
+        <h3 style="margin-bottom: 0.5rem; color: var(--text-main);">Configuration Backup</h3>
+        <p style="margin-bottom: 2rem; color: var(--text-secondary); font-size: 0.95rem;">
+            Create a security key to encrypt/tag this backup file. <br>Only administrators can perform this action.
+        </p>
+
+        <form action="{{ url_for('main.backup_config') }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <div class="form-group" style="text-align: left; margin-bottom: 1.5rem;">
+                <label
+                    style="font-weight: 600; color: var(--secondary); font-size: 0.9rem; margin-bottom: 0.5rem; display: block;">Create
+                    Backup Key</label>
+                <div style="position: relative;">
+                    <i class="fa-solid fa-key"
+                        style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: #94a3b8;"></i>
+                    <input type="text" name="backup_key" required placeholder="Enter a secure key..."
+                        style="width: 100%; padding: 0.8rem 1rem 0.8rem 2.8rem; border: 1px solid #cbd5e1; border-radius: 8px; background: #ffffff; transition: all 0.2s; outline: none; font-size: 1rem;">
+                </div>
+                <small style="color: #64748b; font-size: 0.8rem; margin-top: 0.5rem; display: block;">This key will be
+                    required to verify the backup origin.</small>
+            </div>
+
+            <button type="submit" onclick="setTimeout(closeBackupModal, 500)" class="btn btn-primary"
+                style="width: 100%; justify-content: center; background-color: #059669; padding: 0.8rem;">
+                <i class="fa-solid fa-download" style="margin-right: 0.5rem;"></i> Generate & Download
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Modal for System Restore -->
+<div id="restoreModal"
+    style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; overflow-y: auto;">
+    <div
+        style="background: white; margin: 10% auto; width: 95%; max-width: 450px; padding: 2rem; border-radius: 20px; position: relative; text-align: center; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);">
+        <button onclick="closeRestoreModal()"
+            style="position: absolute; top: 1rem; right: 1rem; border: none; background: none; font-size: 1.5rem; cursor: pointer; color: #64748b;">&times;</button>
+
+        <div
+            style="width: 60px; height: 60px; background: #dbeafe; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem auto;">
+            <i class="fa-solid fa-cloud-arrow-up" style="font-size: 1.5rem; color: #3b82f6;"></i>
+        </div>
+
+        <h3 style="margin-bottom: 0.5rem; color: var(--text-main);">Restore Configuration</h3>
+        <p style="margin-bottom: 2rem; color: var(--text-secondary); font-size: 0.95rem;">
+            Upload your backup file and provide the security key.<br>
+            <span style="color: #ef4444; font-weight: bold;">Warning: This will replace current data!</span>
+        </p>
+
+        <form action="{{ url_for('main.restore_config') }}" method="POST" enctype="multipart/form-data">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <div class="form-group" style="text-align: left; margin-bottom: 1rem;">
+                <label
+                    style="font-weight: 600; color: var(--secondary); font-size: 0.9rem; margin-bottom: 0.5rem; display: block;">Backup
+                    File (.dat)</label>
+                <input type="file" name="backup_file" required accept=".dat"
+                    style="width: 100%; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc; font-size: 0.9rem;">
+            </div>
+
+            <div class="form-group" style="text-align: left; margin-bottom: 1.5rem;">
+                <label
+                    style="font-weight: 600; color: var(--secondary); font-size: 0.9rem; margin-bottom: 0.5rem; display: block;">Security
+                    Key</label>
+                <div style="position: relative;">
+                    <i class="fa-solid fa-key"
+                        style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: #94a3b8;"></i>
+                    <input type="text" name="backup_key" required placeholder="Enter key to unlock backup..."
+                        style="width: 100%; padding: 0.8rem 1rem 0.8rem 2.8rem; border: 1px solid #cbd5e1; border-radius: 8px; background: #ffffff; transition: all 0.2s; outline: none; font-size: 1rem;">
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary"
+                style="width: 100%; justify-content: center; background-color: #3b82f6; padding: 0.8rem;">
+                <i class="fa-solid fa-rotate-right" style="margin-right: 0.5rem;"></i> Restore Data
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+    function showTab(tabName) {
+        // IDs are passed as on_grid, off_grid, hybrid_grid (matching DB and logic)
+        // But the button IDs might differ, let's normalize
+        const safeTab = tabName.replace('-', '_'); // ensure we work with underscores ideally
+
+        document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
+        document.querySelectorAll('button[id^="tab-"]').forEach(btn => {
+            btn.classList.remove('btn-primary', 'btn-active');
+            btn.classList.add('btn-secondary');
+        });
+
+        // Try to find content with underscore
+        let content = document.getElementById('content-' + safeTab);
+        if (!content) content = document.getElementById('content-' + tabName); // fallback
+
+        if (content) content.style.display = 'block';
+
+        // Update buttons (assuming id="tab-on-grid")
+        // If tabName is on_grid, we map back to on-grid for button ID
+        const btnId = 'tab-' + safeTab.replace('_', '-');
+        const activeBtn = document.getElementById(btnId);
+        if (activeBtn) {
+            activeBtn.classList.remove('btn-secondary');
+            activeBtn.classList.add('btn-primary', 'btn-active');
+        }
+
+        // Special case for 'terms' if logic above didn't catch it because of ID mismatch (tab-terms vs tab-terms)
+        // Actually our logic tab-' + safeTab works if safeTab is 'terms' -> 'tab-terms'
+        // So no changes needed if we pass 'terms' as arg.
+    }
+
+    function openModal(type) {
+        // Reset Form
+        document.getElementById('pricingForm').reset();
+        document.getElementById('pricingForm').action = "{{ url_for('main.add_solar_pricing') }}";
+        document.getElementById('modalTitle').innerText = "Add PV Configuration";
+        document.getElementById('modal_system_type').value = type;
+
+        document.getElementById('pricingModal').style.display = 'block';
+    }
+
+    async function editConfig(id) {
+        try {
+            const response = await fetch(`/admin/get-pricing/${id}`);
+            const data = await response.json();
+
+            if (data.error) {
+                alert('Error fetching details');
+                return;
+            }
+
+            // Populate Form
+            document.getElementById('modalTitle').innerText = "Edit Configuration (" + data.kw + " kW)";
+            document.getElementById('pricingForm').action = `/admin/edit-pricing/${id}`;
+            document.getElementById('modal_system_type').value = data.system_type;
+
+            document.querySelector('[name="kw"]').value = data.kw;
+            document.querySelector('[name="price_range"]').value = data.price_range;
+            document.querySelector('[name="subsidy_amount"]').value = data.subsidy_amount;
+            document.querySelector('[name="total_amount"]').value = data.total_amount;
+
+            // Populate Items
+            if (data.items && Array.isArray(data.items)) {
+                data.items.forEach((item, index) => {
+                    const i = index + 1;
+                    if (i <= 9) {
+                        const descInput = document.querySelector(`[name="desc_${i}"]`);
+                        const qtyInput = document.querySelector(`[name="qty_${i}"]`);
+                        if (descInput) descInput.value = item.desc;
+                        if (qtyInput) qtyInput.value = item.qty;
+                    }
+                });
+            }
+
+            document.getElementById('pricingModal').style.display = 'block';
+
+        } catch (error) {
+            console.error('Error:', error);
+            alert('Failed to load configuration details');
+        }
+    }
+
+    function closeModal() {
+        document.getElementById('pricingModal').style.display = 'none';
+    }
+
+    function openBackupModal() {
+        document.getElementById('backupModal').style.display = 'block';
+    }
+
+    function closeBackupModal() {
+        document.getElementById('backupModal').style.display = 'none';
+    }
+
+    function openRestoreModal() {
+        document.getElementById('restoreModal').style.display = 'block';
+    }
+
+    function closeRestoreModal() {
+        document.getElementById('restoreModal').style.display = 'none';
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        // Manual entry now used for totals.
+    });
+</script>
+{% endblock %}

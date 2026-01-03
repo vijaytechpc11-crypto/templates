@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card fade-in">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h2>User Management</h2>
+        <span
+            style="font-size: 0.9rem; color: #FFFFFF; background: var(--accent-secondary); padding: 0.5rem 1rem; border-radius: 20px; font-weight: 600;">Admin
+            Access</span>
+    </div>
+
+    <div
+        style="background: #FFFFFF; padding: 2rem; border-radius: 16px; margin-bottom: 2rem; border: 1px solid var(--glass-border); box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);">
+        <h3 style="margin-bottom: 1.5rem; color: var(--accent-primary);">Create New User</h3>
+        <form method="POST" action="{{ url_for('main.admin_users') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <input type="hidden" name="action" value="create">
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" name="username" required placeholder="Login ID">
+                </div>
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" name="name" required placeholder="Employee Name">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="text" name="password" required placeholder="Initial Password">
+                </div>
+                <div class="form-group">
+                    <label>Mobile Number</label>
+                    <input type="text" name="mobile" placeholder="+91...">
+                </div>
+                <div class="form-group">
+                    <label>Designation</label>
+                    <input type="text" name="designation" required placeholder="Job Title">
+                </div>
+                <div class="form-group">
+                    <label>Role</label>
+                    <select name="role" required>
+                        <option value="employee">Employee</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">
+                Create User Account
+            </button>
+        </form>
+    </div>
+
+    <h3 style="margin-bottom: 1rem;">Directory</h3>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Name</th>
+                    <th>Role</th>
+                    <th>Designation</th>
+                    <th>Mobile</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td style="font-family: monospace; color: var(--accent-secondary);">{{ u.username }}</td>
+                    <td>{{ u.name }}</td>
+                    <td>
+                        {% if u.role == 'admin' %}
+                        <span
+                            style="padding: 4px 12px; border-radius: 20px; font-size: 0.75em; font-weight: 700; letter-spacing: 0.05em; background: #E0F2FE; color: #0284C7; border: 1px solid #7DD3FC;">
+                            ADMIN
+                        </span>
+                        {% else %}
+                        <span
+                            style="padding: 4px 12px; border-radius: 20px; font-size: 0.75em; font-weight: 700; letter-spacing: 0.05em; background: #F1F5F9; color: #64748B; border: 1px solid #CBD5E1;">
+                            EMPLOYEE
+                        </span>
+                        {% endif %}
+                    </td>
+                    <td>{{ u.designation }}</td>
+                    <td>{{ u.mobile if u.mobile else '-' }}</td>
+                    <td>
+                        {% if u.id != current_user.id %}
+                        <form method="POST" action="{{ url_for('main.admin_users') }}"
+                            onsubmit="return confirm('Are you sure you want to delete user {{ u.name }}?');"
+                            style="display:inline;">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                            <input type="hidden" name="action" value="delete">
+                            <input type="hidden" name="user_id" value="{{ u.id }}">
+                            <button type="submit"
+                                style="background: none; border: none; cursor: pointer; color: #ef4444; font-size: 0.9em; padding: 4px 8px; border-radius: 4px; border: 1px solid rgba(239, 68, 68, 0.4); transition: all 0.3s;"
+                                title="Delete User">
+                                <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                    style="vertical-align: middle;">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                </svg>
+                            </button>
+                        </form>
+                        {% else %}
+                        <span style="color: var(--text-secondary); font-size: 0.8em; opacity: 0.6;">(Current)</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
